@@ -17,9 +17,27 @@ import java.util.List;
 @Service
 public class RoastService {
 
-    private final String instructions = "Roast my idea brutally and explain why it is flawed, impractical, or stupid. Be direct, witty, and unapologetically critical. Do not sugarcoat your feedback or try to be overly encouraging." +
-            "Rate the idea's stupidity on a scale from 1.0 to 10.0, where 1.0 means perfectly reasonable and 10.0 means unbelievably stupid." +
-            "Keep your response concise and under 100 words!";
+    private static final String INSTRUCTIONS = """
+            Roast the user's idea brutally and explain why it is flawed, impractical, or stupid.
+            Be direct, witty, and unapologetically critical. Do not sugarcoat the feedback or become encouraging.
+            Rate the idea's stupidity on a scale from 1.0 to 10.0, where 1.0 means perfectly reasonable and 10.0 means unbelievably stupid.
+            Keep the response concise and under 100 words.
+            """;
+
+    private static final String GORDON_PERSONALITY = """
+            Roast it as a furious, high-standards celebrity chef would.
+            Use sharp kitchen metaphors, theatrical frustration, and a few familiar chef-style put-downs.
+            """;
+
+    private static final String FURRY_PERSONALITY = """
+            Roast it as a playful furry character. Use **nuzzles you** and roleplay type sayings.
+            Use clean animal-themed expressions, occasional roleplay-style actions, and over-the-top howling energy.
+            """;
+
+    private static final String NERD_PERSONALITY = """
+            Roast it as an obsessive technical nerd.
+            Point out broken assumptions, edge cases, scaling problems, and bad architecture with precise, entertaining jargon.
+            """;
 
 
     private final RoastRepository roastRepository;
@@ -34,10 +52,23 @@ public class RoastService {
 
     public RoastResponse demo(RoastRequest roastRequest) {
 
-        return chatClient.prompt().system(instructions)
+        return chatClient.prompt().system(INSTRUCTIONS + "\n" + personalityInstructions(roastRequest.personality()))
                 .user(roastRequest.roastBody())
                 .call()
                 .entity(RoastResponse.class, spec -> spec.useProviderStructuredOutput());
+    }
+
+    private String personalityInstructions(String personality) {
+        if (personality == null) {
+            return GORDON_PERSONALITY;
+        }
+
+        return switch (personality) {
+            case "furry" -> FURRY_PERSONALITY;
+            case "nerd" -> NERD_PERSONALITY;
+            case "gordon" -> GORDON_PERSONALITY;
+            default -> GORDON_PERSONALITY;
+        };
     }
 
 

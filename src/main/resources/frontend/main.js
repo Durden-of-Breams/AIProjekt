@@ -1,5 +1,6 @@
 const form = document.querySelector("#roast-form");
 const ideaInput = document.querySelector("#idea");
+const personalityInput = document.querySelector("#personality");
 const result = document.querySelector("#result");
 const button = form.querySelector("button");
 
@@ -18,7 +19,8 @@ form.addEventListener("submit", async (event) => {
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify(
                 {
-                    roastBody: idea
+                    roastBody: idea,
+                    personality: personalityInput.value
                 })
         });
 
